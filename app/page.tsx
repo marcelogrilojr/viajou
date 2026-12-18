@@ -1,69 +1,87 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { CompletarPerfilForm } from "@/components/auth/completar-perfil-form";
+import { TentarNovamente } from "@/components/ui/tentar-novamente";
+import { ListaViagens } from "@/components/viagens/lista-viagens";
+import { requireAuthenticatedUser } from "@/lib/auth/session";
+import { listarViagens } from "@/lib/viagens/consultas";
 
+/**
+ * Área privada inicial. O cabeçalho é estático; tudo o que lê a sessão fica dentro do <Suspense>
+ * (com cacheComponents, ler cookies fora de um Suspense é erro de build).
+ */
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+      <p className="text-sm font-semibold tracking-wide text-blue-700 uppercase">
+        Viajou!
+      </p>
+      <Suspense fallback={<AreaPrivadaCarregando />}>
+        <AreaPrivada />
+      </Suspense>
+    </main>
+  );
+}
+
+async function AreaPrivada() {
+  // Segunda camada de proteção (RN-04): confere o usuário no servidor, além do proxy.ts.
+  const { user, perfil, perfilError } = await requireAuthenticatedUser();
+
+  if (perfilError) {
+    return (
+      <>
+        <Cabecalho username={null} />
+        <TentarNovamente mensagem={perfilError} />
+      </>
+    );
+  }
+
+  if (!perfil) {
+    return (
+      <>
+        <Cabecalho username={null} />
+        <CompletarPerfilForm />
+      </>
+    );
+  }
+
+  const resultado = await listarViagens(user.id);
+
+  return (
+    <>
+      <Cabecalho username={perfil.username} />
+      {resultado.ok ? (
+        <ListaViagens viagens={resultado.viagens} />
+      ) : (
+        <TentarNovamente mensagem="Não foi possível carregar as suas viagens agora." />
+      )}
+    </>
+  );
+}
+
+function Cabecalho({ username }: { username: string | null }) {
+  return (
+    <header className="mb-6 flex items-center justify-between gap-3">
+      <h1 className="text-xl font-bold text-slate-900">
+        {username ? `Olá, @${username}` : "Olá!"}
+      </h1>
+      <LogoutButton />
+    </header>
+  );
+}
+
+function AreaPrivadaCarregando() {
+  return (
+    <div aria-busy="true" aria-live="polite">
+      <span className="sr-only">Carregando as suas viagens...</span>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="h-7 w-40 animate-pulse rounded-lg bg-slate-200" />
+        <div className="h-11 w-20 animate-pulse rounded-xl bg-slate-200" />
+      </div>
+      <div className="space-y-3">
+        <div className="h-24 animate-pulse rounded-2xl bg-slate-200" />
+        <div className="h-24 animate-pulse rounded-2xl bg-slate-200" />
+      </div>
     </div>
   );
 }
