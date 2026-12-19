@@ -1,0 +1,26 @@
+{
+  "atividades": [
+    {
+      "data": "2027-01-10",
+      "periodo": "manha",
+      "titulo": "Passeio pela Rambla",
+      "descricao": "Caminhada à beira-mar para conhecer o centro da cidade."
+    },
+    {
+      "data": "2027-01-10",
+      "periodo": "tarde",
+      "titulo": "Museu de arte da cidade",
+      "descricao": "Dia de chuva: visita a um museu coberto."
+    }
+  ],
+  "mala": [
+    {
+      "nome": "Casaco leve",
+      "categoria": "roupas"
+    },
+    {
+      "nome": "Documento de identidade",
+      "categoria": "documentos"
+    }
+  ]
+}

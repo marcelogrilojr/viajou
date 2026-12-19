@@ -1,3 +1,6 @@
+import { BlocoRoteiro } from "@/components/roteiro/bloco-roteiro";
+export const maxDuration = 120;
+
 import Link from "next/link";
 import { Suspense } from "react";
 import { BlocoClima } from "@/components/clima/bloco-clima";
@@ -84,6 +87,9 @@ async function Conteudo({ params }: { params: Promise<{ id: string }> }) {
         <Suspense fallback={<Esqueleto rotulo="Carregando o clima..." blocos={[12, 60, 50]} />}>
           <BlocoClima viagem={viagem} />
         </Suspense>
+        <Suspense fallback={<Esqueleto rotulo="Carregando roteiro e mala..." blocos={[28,64]} />}>
+          <BlocoRoteiro viagem={viagem} />
+        </Suspense>
         {/* RN-16: feriados só para destino no Brasil; fora dele, nenhuma chamada à BrasilAPI. */}
         {noBrasil ? (
           <Suspense fallback={<Esqueleto rotulo="Carregando os feriados..." blocos={[8, 20]} />}>
@@ -143,6 +149,7 @@ function Cabecalho({ viagem }: { viagem: Viagem }) {
           Editar
         </Link>
         <ApagarViagem viagemId={viagem.id} />
+        <a href="#roteiro" className="flex min-h-11 items-center px-3 font-semibold text-blue-700">Roteiro e mala ↓</a>
       </div>
     </header>
   );

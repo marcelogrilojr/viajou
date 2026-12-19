@@ -2,6 +2,8 @@ import type { Moeda } from "@/lib/moedas";
 
 /** Uma viagem como vem do banco (tabela public.viagens). */
 export type Viagem = {
+  interesses: string[] | null;
+  estilo: string | null;
   id: string;
   nome: string;
   destino_cidade: string;
@@ -20,7 +22,7 @@ export type Viagem = {
 };
 
 export const COLUNAS_VIAGEM =
-  "id, nome, destino_cidade, destino_regiao, destino_pais, destino_codigo_pais, latitude, longitude, fuso_horario, moeda_destino, data_inicio, data_fim, orcamento_total_brl, exemplo";
+  "id, nome, destino_cidade, destino_regiao, destino_pais, destino_codigo_pais, latitude, longitude, fuso_horario, moeda_destino, data_inicio, data_fim, orcamento_total_brl, exemplo, interesses, estilo";
 
 /** Valores do formulário de viagem, como texto (para devolver ao formulário em caso de erro). */
 export type ValoresFormularioViagem = {

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // A integração de IA usa dependências opcionais resolvidas pelo Node.
+  serverExternalPackages: ["@langchain/core", "@langchain/google", "@langchain/groq", "langsmith"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

@@ -1,6 +1,6 @@
-# Modelo de Dados — Viajou! (Fase 1)
+# Modelo de Dados — Viajou!
 
-**Última migration aplicada:** `20261218172315_gastos_cotacao_e_viagem_exemplo.sql`  
+**Última migration aplicada:** `20261218235724_roteiro_mala_e_uso_da_ia.sql`
 **Atualizado em:** 18/12/2026  
 **Specs relacionadas:** [001-contas-e-dados.md](./specs/001-contas-e-dados.md), [002-destino-e-clima.md](./specs/002-destino-e-clima.md), [003-gastos-cambio-e-painel.md](./specs/003-gastos-cambio-e-painel.md)
 
@@ -10,6 +10,19 @@
 3. `20261218172315_gastos_cotacao_e_viagem_exemplo.sql`: `exemplo` em `viagens`; `data_cotacao` e limite de 80 caracteres na descrição em `gastos` (spec 003, decisão 6).
 
 ---
+
+## 4. Roteiro e mala com IA
+
+Migration `20261218235724_roteiro_mala_e_uso_da_ia.sql` da [spec 004](./specs/004-roteiro-e-mala-com-ia.md), aplicada em 18/12/2026. As três novas tabelas usam id UUID, user_id da sessão, criado_em, RLS por conta e privilégios de leitura e escrita apenas para authenticated. As políticas conferem também a titularidade da viagem vinculada.
+
+| Tabela | Campos e vínculos |
+| --- | --- |
+| viagens | interesses text[] (1 a 5), estilo text e geracao_ia_ate timestamptz opcionais |
+| roteiro_itens | viagem_id uuid em cascata, data date, periodo, titulo, descricao opcional e origem em texto, atualizado_em timestamptz |
+| mala_itens | viagem_id uuid em cascata, nome, categoria e origem em texto, marcado boolean inicialmente falso, atualizado_em timestamptz |
+| geracoes_ia | viagem_id uuid fica nulo na exclusão da viagem, provedor, modelo e resultado em texto, tentativa smallint, tokens_entrada e tokens_saida integer opcionais |
+
+Funções com permissões de quem chama. `reservar_geracao` salva as escolhas e reserva por dois minutos. `substituir_sugestoes_ia` exige a reserva vigente e troca as sugestões no intervalo gerado e na mala. `apagar_sugestoes_ia` apaga as sugestões de toda a viagem. Ambas preservam itens próprios e são transacionais.
 
 ## Visão geral e segurança
 
